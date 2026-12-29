@@ -1,7 +1,17 @@
+const GAME_DURATION = 180;
+const SYNONYMS_PER_WORD = 3;
+const WORDS_PER_LEVEL = 3;
+
+const LEVEL_LABELS = {
+    facil: 'Fácil',
+    medio: 'Médio',
+    dificil: 'Difícil'
+};
+
 const words = {
     facil: [
         { word: 'feliz', synonyms: ['alegre', 'contente', 'satisfeito', 'jubiloso', 'radiante', 'animado', 'eufórico', 'sorridente'] },
-        { word: 'rápido', synonyms: ['veloz', 'ligeiro', 'ágil', 'pronto', 'apressado', 'rápida', 'acelerado', 'furioso'] },
+        { word: 'rápido', synonyms: ['veloz', 'ligeiro', 'ágil', 'pronto', 'apressado', 'acelerado', 'célere', 'expedito'] },
         { word: 'triste', synonyms: ['melancólico', 'infeliz', 'deprimido', 'desanimado', 'abatido', 'desgostoso', 'choroso', 'desencorajado'] },
         { word: 'bonito', synonyms: ['belo', 'lindo', 'atraente', 'charmoso', 'agradável', 'gracioso', 'formoso', 'deslumbrante'] },
         { word: 'fácil', synonyms: ['simples', 'descomplicado', 'acessível', 'elementar', 'óbvio', 'intuitivo', 'claro', 'tranquilo'] },
@@ -19,72 +29,75 @@ const words = {
         { word: 'efêmero', synonyms: ['passageiro', 'temporário', 'transitório', 'fugaz', 'breve', 'momentâneo', 'curto', 'perecível'] },
         { word: 'abundante', synonyms: ['farto', 'copioso', 'exuberante', 'próspero', 'rico', 'prolífero', 'generoso', 'vasto'] },
         { word: 'antiquado', synonyms: ['antigo', 'velho', 'obsoleto', 'ultrapassado', 'arcaico', 'retrógrado', 'vencido', 'desatualizado'] },
-        { word: 'rápido', synonyms: ['veloz', 'ligeiro', 'ágil', 'fugaz', 'instantâneo', 'imediato', 'pronto', 'apressado'] },
+        { word: 'cauteloso', synonyms: ['prudente', 'atento', 'cuidadoso', 'precavido', 'vigilante', 'sensato', 'reservado', 'comedido'] },
         { word: 'brilhante', synonyms: ['genial', 'inteligente', 'radiante', 'esplêndido', 'luminoso', 'vibrante', 'lúcido', 'notável'] },
         { word: 'inovador', synonyms: ['criativo', 'revolucionário', 'pioneiro', 'avançado', 'moderno', 'original', 'progressivo', 'diferente'] }
     ],
     dificil: [
         { word: 'sagaz', synonyms: ['perspicaz', 'astuto', 'esperto', 'arguto', 'sutil', 'habilidoso', 'inteligente', 'visionário'] },
-        { word: 'inócuo', synonyms: ['inofensivo', 'seguro', 'insípido', 'neutro', 'inoportuno', 'irrelevante', 'suave', 'benigno'] },
+        { word: 'inócuo', synonyms: ['inofensivo', 'seguro', 'insípido', 'neutro', 'irrelevante', 'suave', 'benigno', 'inexpressivo'] },
         { word: 'loquaz', synonyms: ['falador', 'eloquente', 'tagarela', 'verbal', 'conversador', 'comunicativo', 'falante', 'expressivo'] },
         { word: 'idiossincrático', synonyms: ['peculiar', 'particular', 'único', 'individual', 'exclusivo', 'característico', 'específico', 'especial'] },
         { word: 'elucidar', synonyms: ['esclarecer', 'explicar', 'iluminar', 'interpretar', 'detalhar', 'elaborar', 'esmiuçar', 'explicitar'] },
         { word: 'perfunctório', synonyms: ['superficial', 'leviano', 'desinteressado', 'apático', 'negligente', 'automático', 'descompromissado', 'frio'] },
-        { word: 'prolixo', synonyms: ['verboso', 'extenso', 'detalhado', 'minucioso', 'redundante', 'verborragico', 'prolongado', 'excessivo'] },
-        { word: 'epitome', synonyms: ['exemplo', 'modelo', 'síntese', 'essência', 'personificação', 'representação', 'padrão', 'imagem'] },
+        { word: 'prolixo', synonyms: ['verboso', 'extenso', 'detalhado', 'minucioso', 'redundante', 'verborrágico', 'prolongado', 'excessivo'] },
+        { word: 'epítome', synonyms: ['exemplo', 'modelo', 'síntese', 'essência', 'personificação', 'representação', 'padrão', 'imagem'] },
         { word: 'assíduo', synonyms: ['frequente', 'constante', 'contínuo', 'diligente', 'dedicado', 'persistente', 'regular', 'habitual'] },
         { word: 'magnânimo', synonyms: ['generoso', 'nobre', 'bondoso', 'altruísta', 'compassivo', 'benevolente', 'abnegado', 'tolerante'] }
     ]
 };
 
 let currentLevel = 'facil';
-let currentWordIndex = 0;
-let correctSynonyms = 0;
+let currentWord = null;
+let usedWordsByLevel = { facil: new Set(), medio: new Set(), dificil: new Set() };
+let foundSynonyms = new Set();
 let completedWords = 0;
 let currentScore = 0;
-let timer = 180;  // Tempo total do jogo em segundos
-let interval;
+let timer = GAME_DURATION;
+let interval = null;
 
+const normalize = (text) =>
+    text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
     const synonymInput = document.getElementById('synonym-input');
 
-    synonymInput.addEventListener('keypress', (event) => {
+    synonymInput.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
+            event.preventDefault();
             submitSynonym();
         }
     });
 });
 
-// Função para iniciar o jogo
 function startGame() {
-    // Ocultar título e botão de iniciar, mostrar conteúdo do jogo
+    clearInterval(interval);
+
     document.getElementById('welcome').style.display = 'none';
     document.getElementById('game-container').style.display = 'block';
 
-    // Resetar variáveis e exibir pontuação
-    currentScore = 0;
-    correctSynonyms = 0;
+    currentLevel = 'facil';
     completedWords = 0;
+    currentScore = 0;
+    timer = GAME_DURATION;
+    usedWordsByLevel = { facil: new Set(), medio: new Set(), dificil: new Set() };
+
     document.getElementById('score').innerText = String(currentScore);
+    document.getElementById('feedback').innerText = '';
 
-    // Iniciar temporizador contínuo
     startTimer();
-
-    // Carregar a primeira palavra
     loadNewWord();
     document.getElementById('synonym-input').focus();
 }
 
-// Função para iniciar o temporizador
 function startTimer() {
-    document.getElementById('timer').innerText = `Tempo restante: ${timer}s`;
+    const timerEl = document.getElementById('timer');
+    timerEl.innerText = `Tempo restante: ${timer}s`;
 
     interval = setInterval(() => {
         timer--;
-        document.getElementById('timer').innerText = `Tempo restante: ${timer}s`;
+        timerEl.innerText = `Tempo restante: ${timer}s`;
 
-        // Finalizar jogo quando o tempo acabar
         if (timer <= 0) {
             clearInterval(interval);
             endGame();
@@ -92,53 +105,92 @@ function startTimer() {
     }, 1000);
 }
 
-// Função para carregar uma nova palavra
 function loadNewWord() {
     const levelWords = words[currentLevel];
-    currentWordIndex = Math.floor(Math.random() * levelWords.length);
-    document.getElementById('word').innerText = levelWords[currentWordIndex].word;
-    correctSynonyms = 0;
+    const used = usedWordsByLevel[currentLevel];
+
+    if (used.size >= levelWords.length) {
+        used.clear();
+    }
+
+    const available = levelWords.filter((item) => !used.has(item.word));
+    currentWord = available[Math.floor(Math.random() * available.length)];
+    used.add(currentWord.word);
+
+    foundSynonyms = new Set();
+    document.getElementById('word').innerText = currentWord.word;
 }
 
-// Função para verificar o sinônimo
-
-
 function submitSynonym() {
-    const synonym = document.getElementById('synonym-input').value.toLowerCase();
-    const currentWord = words[currentLevel][currentWordIndex];
-    
-    if (currentWord.synonyms.includes(synonym)) {
-        correctSynonyms += 1;
+    const input = document.getElementById('synonym-input');
+    const feedback = document.getElementById('feedback');
+    const rawValue = input.value.trim();
+
+    if (!rawValue) {
+        feedback.innerText = 'Digite um sinônimo primeiro.';
+        input.focus();
+        return;
+    }
+
+    const normalizedInput = normalize(rawValue);
+    const normalizedWord = normalize(currentWord.word);
+
+    if (normalizedInput === normalizedWord) {
+        feedback.innerText = 'Você não pode repetir a própria palavra!';
+        input.value = '';
+        input.focus();
+        return;
+    }
+
+    if (foundSynonyms.has(normalizedInput)) {
+        feedback.innerText = 'Você já usou esse sinônimo!';
+        input.value = '';
+        input.focus();
+        return;
+    }
+
+    const validNormalized = currentWord.synonyms.map(normalize);
+
+    if (validNormalized.includes(normalizedInput)) {
+        foundSynonyms.add(normalizedInput);
         currentScore += 10;
-        document.getElementById('feedback').innerText = `Correto! (${correctSynonyms}/3)`;
         document.getElementById('score').innerText = String(currentScore);
-        document.getElementById('synonym-input').value = '';
+        input.value = '';
 
-        if (correctSynonyms >= 3) {
+        if (foundSynonyms.size >= SYNONYMS_PER_WORD) {
             completedWords += 1;
+            const previousLevel = currentLevel;
 
-            // Avançar para o próximo nível após 3 palavras completadas
-            if (completedWords % 3 === 0) {
+            if (completedWords % WORDS_PER_LEVEL === 0) {
                 if (currentLevel === 'facil') currentLevel = 'medio';
                 else if (currentLevel === 'medio') currentLevel = 'dificil';
             }
 
+            const levelMsg = currentLevel !== previousLevel
+                ? ` Boa! Você subiu para o nível ${LEVEL_LABELS[currentLevel]}.`
+                : '';
+
+            feedback.innerText = `Palavra concluída! (3/3)${levelMsg}`;
             loadNewWord();
+        } else {
+            feedback.innerText = `Correto! (${foundSynonyms.size}/${SYNONYMS_PER_WORD})`;
         }
     } else {
-        document.getElementById('feedback').innerText = 'Tente novamente!';
+        feedback.innerText = 'Tente novamente!';
     }
+
+    input.focus();
 }
 
-// Função para finalizar o jogo
 function endGame() {
-    alert(`Jogo finalizado! Sua pontuação final foi: ${currentScore}`);
-    
-    // Resetar elementos e valores
-    document.getElementById('game-container').style.display = 'none';
-
-    document.getElementById('welcome').style.display = 'block';
     clearInterval(interval);
-    timer = 60;  // Resetar o tempo para um novo jogo
+    alert(`Jogo finalizado! Pontuação: ${currentScore} | Palavras concluídas: ${completedWords}`);
+
+    document.getElementById('game-container').style.display = 'none';
+    document.getElementById('welcome').style.display = 'block';
+
+    timer = GAME_DURATION;
     currentScore = 0;
+    completedWords = 0;
+    currentLevel = 'facil';
 }
