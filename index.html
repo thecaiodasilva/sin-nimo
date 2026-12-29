@@ -3,24 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
     <title>Jogo de Sinônimos</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <h1>Jogo de Sinônimos</h1>
+    <main class="game-shell">
+        <section id="welcome" class="welcome">
+            <span class="eyebrow">Desafio de vocabulário</span>
+            <h1>Jogo de Sinônimos</h1>
+            <p class="intro">Encontre três sinônimos para cada palavra e amplie seu vocabulário.</p>
+            <button id="start-button" type="button" onclick="startGame()">Iniciar Jogo</button>
+        </section>
 
-    
-    <button id="start-button" onclick="startGame()">Iniciar Jogo</button>
-
-    <div id="game-container" style="display: none;">
-        <p id="timer">Tempo restante: 60s</p>
-        <p>Palavra: <span id="word">___</span></p>
-        <input type="text" id="synonym-input" placeholder="Digite um sinônimo">
-        <!--<button onclick="submitSynonym()">Enviar</button>-->
-        <p id="feedback"></p>
-        <p>Pontuação: <span id="score">0</span></p>
-    </div>
-
+        <section id="game-container" class="game-panel" style="display: none;" aria-label="Partida">
+            <div class="stats">
+                <p id="timer">Tempo restante: 180s</p>
+                <p class="score-label">Pontuação: <span id="score">0</span></p>
+            </div>
+            <div class="word-panel">
+                <p class="eyebrow">Palavra atual</p>
+                <p id="word">___</p>
+            </div>
+            <label for="synonym-input">Seu sinônimo</label>
+            <input type="text" id="synonym-input" placeholder="Digite um sinônimo" autocomplete="off">
+            <button type="button" class="submit-button" onclick="submitSynonym()">Enviar sinônimo</button>
+            <p id="feedback" role="status" aria-live="polite"></p>
+        </section>
+    </main>
     <script src="script.js"></script>
 </body>
 </html>

@@ -59,21 +59,21 @@ document.addEventListener('DOMContentLoaded', function () {
 // Função para iniciar o jogo
 function startGame() {
     // Ocultar título e botão de iniciar, mostrar conteúdo do jogo
-    document.querySelector('h1').style.display = 'none';
-    document.getElementById('start-button').style.display = 'none';
+    document.getElementById('welcome').style.display = 'none';
     document.getElementById('game-container').style.display = 'block';
 
     // Resetar variáveis e exibir pontuação
     currentScore = 0;
     correctSynonyms = 0;
     completedWords = 0;
-    document.getElementById('score').innerText = `Pontuação: ${currentScore}`;
+    document.getElementById('score').innerText = String(currentScore);
 
     // Iniciar temporizador contínuo
     startTimer();
 
     // Carregar a primeira palavra
     loadNewWord();
+    document.getElementById('synonym-input').focus();
 }
 
 // Função para iniciar o temporizador
@@ -111,7 +111,7 @@ function submitSynonym() {
         correctSynonyms += 1;
         currentScore += 10;
         document.getElementById('feedback').innerText = `Correto! (${correctSynonyms}/3)`;
-        document.getElementById('score').innerText = `Pontuação: ${currentScore}`;
+        document.getElementById('score').innerText = String(currentScore);
         document.getElementById('synonym-input').value = '';
 
         if (correctSynonyms >= 3) {
@@ -136,8 +136,8 @@ function endGame() {
     
     // Resetar elementos e valores
     document.getElementById('game-container').style.display = 'none';
-    document.getElementById('start-button').style.display = 'block';
-    document.querySelector('h1').style.display = 'block';
+
+    document.getElementById('welcome').style.display = 'block';
     clearInterval(interval);
     timer = 60;  // Resetar o tempo para um novo jogo
     currentScore = 0;
