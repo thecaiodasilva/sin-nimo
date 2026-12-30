@@ -2,35 +2,76 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <title>Jogo de Sinônimos</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="words.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="search.js" defer></script>
+    <script src="crossword.js" defer></script>
 </head>
 <body>
-    <main class="game-shell">
-        <section id="welcome" class="welcome">
-            <span class="eyebrow">Desafio de vocabulário</span>
+    <main class="app">
+        <header class="app-header">
+            <p class="eyebrow">Desafio de vocabulário</p>
             <h1>Jogo de Sinônimos</h1>
-            <p class="intro">Encontre três sinônimos para cada palavra e amplie seu vocabulário.</p>
-            <button id="start-button" type="button" onclick="startGame()">Iniciar Jogo</button>
+        </header>
+        <div class="tabs" role="tablist" aria-label="Modo de jogo">
+            <button id="tab-classic" role="tab" aria-selected="true" aria-controls="classic" tabindex="0">Sinônimos</button>
+            <button id="tab-search" role="tab" aria-selected="false" aria-controls="search" tabindex="-1">Caça-Palavras</button>
+            <button id="tab-cross" role="tab" aria-selected="false" aria-controls="cross" tabindex="-1">Palavras Cruzadas</button>
+        </div>
+        <div class="level-control">
+            <label for="level">Nível</label>
+            <select id="level">
+                <option value="facil">Fácil</option>
+                <option value="medio">Médio</option>
+                <option value="dificil">Difícil</option>
+            </select>
+        </div>
+        <section id="classic" class="panel" role="tabpanel" aria-labelledby="tab-classic">
+            <h2>Sinônimos</h2>
+            <div id="classic-start">
+                <p class="muted">Encontre três sinônimos para cada palavra antes que o tempo acabe.</p>
+                <button id="start-button" class="primary">Iniciar jogo</button>
+            </div>
+            <div id="classic-game" hidden>
+                <div class="stats"><span id="timer"></span><span>Pontos: <strong id="score">0</strong></span></div>
+                <div class="word-panel"><span class="eyebrow">Palavra atual</span><p id="word"></p></div>
+                <form id="answer-form">
+                    <label for="synonym-input">Seu sinônimo</label>
+                    <input id="synonym-input" placeholder="Digite um sinônimo" autocomplete="off" enterkeyhint="send">
+                    <button class="primary" type="submit">Enviar sinônimo</button>
+                </form>
+            </div>
+            <p id="classic-feedback" class="feedback" role="status"></p>
         </section>
-
-        <section id="game-container" class="game-panel" style="display: none;" aria-label="Partida">
-            <div class="stats">
-                <p id="timer">Tempo restante: 180s</p>
-                <p class="score-label">Pontuação: <span id="score">0</span></p>
+        <section id="search" class="panel" role="tabpanel" aria-labelledby="tab-search" hidden>
+            <h2>Caça-Palavras</h2>
+            <p class="muted">Arraste sobre as letras ou selecione a primeira e a última letra.</p>
+            <div class="word-panel"><span class="eyebrow">Palavra-alvo</span><p id="search-target"></p></div>
+            <p id="search-progress" class="progress"></p>
+            <div id="search-grid" class="search-grid" aria-label="Grade de letras"></div>
+            <ul id="search-list" class="word-list" aria-label="Sinônimos encontrados"></ul>
+            <div class="actions">
+                <button id="search-hint">Dica</button>
+                <button id="search-new" class="primary">Nova rodada</button>
             </div>
-            <div class="word-panel">
-                <p class="eyebrow">Palavra atual</p>
-                <p id="word">___</p>
+            <p id="search-feedback" class="feedback" role="status"></p>
+        </section>
+        <section id="cross" class="panel" role="tabpanel" aria-labelledby="tab-cross" hidden>
+            <h2>Palavras Cruzadas</h2>
+            <p class="muted">Selecione uma célula ou uma dica e complete as palavras.</p>
+            <div id="cross-grid" class="cross-grid" aria-label="Grade de palavras cruzadas"></div>
+            <div id="cross-clues" class="clues"></div>
+            <div class="actions">
+                <button id="cross-hint">Dica</button>
+                <button id="cross-check" class="primary">Verificar</button>
+                <button id="cross-new">Nova cruzada</button>
             </div>
-            <label for="synonym-input">Seu sinônimo</label>
-            <input type="text" id="synonym-input" placeholder="Digite um sinônimo" autocomplete="off">
-            <button type="button" class="submit-button" onclick="submitSynonym()">Enviar sinônimo</button>
-            <p id="feedback" role="status" aria-live="polite"></p>
+            <p id="cross-feedback" class="feedback" role="status"></p>
         </section>
     </main>
-    <script src="script.js"></script>
 </body>
 </html>
